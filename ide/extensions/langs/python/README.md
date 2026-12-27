@@ -55,5 +55,7 @@ read (no `pyproject.toml`, no lock file with hashes), and of that file only its 
 includes with `-r` installs nothing. A terminal is not set up for the project: its `python` is whatever the student's
 shell finds (a login shell on macOS puts the system's folders before the IDE's Python), without the project's `.venv`.
 A window a program opens (matplotlib) shows on the computer the backend runs on: fine in the desktop app, nowhere in a
-browser served from elsewhere. Run on macOS (Apple silicon) only: Windows, Linux and Intel Macs
-have their checksums and their paths, and no test run.
+browser served from elsewhere. The end-to-end tests pass on the three systems of the CI (Linux and Windows on x64,
+macOS on Apple silicon). Intel Macs, arm64 Linux and arm64 Windows have their checksums and their paths, and no test
+run; neither has what is written for a student's Windows computer (a file an antivirus still reads, an install cut
+short), which only the unit tests cover, and not on Windows.

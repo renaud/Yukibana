@@ -269,7 +269,9 @@ an exam's live telemetry records no test run; what the packages of `requirements
 (no lock file, no hashes); a terminal is not set up for the project: its `python` is whatever the student's shell finds
 (the IDE's is first on the backend's `PATH`, but a login shell on macOS puts the system's folders before it), without
 the project's `.venv`; a window a program opens (matplotlib) shows on the backend's computer, so only in the desktop
-app. It was run on macOS (Apple silicon) only.
+app. Its end-to-end tests pass on the three systems of the CI (Linux and Windows on x64, macOS on Apple silicon). Beyond
+them it ran on one Mac: on no student's Windows computer (an antivirus, OneDrive, a school's proxy), and on no Intel
+Mac, arm64 Linux or arm64 Windows.
 
 To move to another Python, change the version, the build and the six checksums in `python-distribution.ts`; the release
 publishes them in its `SHA256SUMS`. Dependabot does not see this pin.
