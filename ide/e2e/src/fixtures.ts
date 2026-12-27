@@ -53,8 +53,15 @@ export const test = base.extend<{ screenshotOnFailure: void }, { app: App; launc
     /** Opens the app of the test's project with a workspace. */
     launch: [
         async ({ app, playwright, headless, launchOptions, launched }, use) => {
-            // Settings and recent workspaces of their own, instead of the developer's.
-            const env = { ...process.env, THEIA_CONFIG_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'theia-config-')) };
+            // Settings and recent workspaces of their own, instead of the developer's. The toolchains a project kind
+            // installs (Python) are shared by the workers and kept between runs, so they are downloaded once: beside
+            // the tests' packages, which git ignores, and not in the temporary folder, where a system that removes old
+            // files one by one would leave half of an install.
+            const env = {
+                ...process.env,
+                THEIA_CONFIG_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'theia-config-')),
+                YUKIBANA_TOOLCHAINS_DIR: process.env.YUKIBANA_TOOLCHAINS_DIR ?? path.join(ide, 'e2e', 'node_modules', '.cache', 'toolchains'),
+            };
             let browser: Promise<Browser> | undefined;
             let backend: Backend | undefined;
             /**

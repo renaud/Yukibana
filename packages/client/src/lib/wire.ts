@@ -72,8 +72,8 @@ export interface Project {
     readonly slug: string;
     /** The project's title for people. */
     readonly title: string;
-    /** The toolchain the project is built with (`rust-cargo` or `scala-sbt`
-     *  today). A string, not a union, so that a kind added later decodes. */
+    /** The toolchain the project is built with (`rust-cargo`, `scala-sbt` or
+     *  `python` today). A string, not a union, so that a kind added later decodes. */
     readonly kind: string;
     /** When it opens to students. Null: a draft, which only staff see. */
     readonly availableAfter: string | null;

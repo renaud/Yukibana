@@ -96,6 +96,7 @@ export const PLUGINS: readonly ReviewedPlugin[] = [
         reason: 'the Java language server, shipped as its own plugin; the Eclipse JustJ JRE it bundles is GPL-2.0-only WITH Classpath-exception-2.0',
     },
     { pattern: 'scala-lang.scala', license: 'MIT', manifest: 'SEE LICENSE IN LICENSE.md' },
+    { pattern: 'detachhead.basedpyright', license: 'MIT', manifest: 'MIT' },
     { pattern: 'scalameta.metals', license: 'Apache-2.0', manifest: 'Apache-2.0' },
     { pattern: 'vscjava.vscode-gradle', license: 'MIT', manifest: 'SEE LICENSE IN LICENSE.md' },
     { pattern: 'vscjava.vscode-java-debug', license: 'MIT', manifest: 'SEE LICENSE IN LICENSE.txt' },

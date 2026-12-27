@@ -130,8 +130,31 @@ export function manifestProblems(config: TeacherConfig, read: (path: string) => 
                 if (hidden(p)) problems.push(`Cargo.toml lists the hidden workspace member "${p}"`);
             }
         }
+    } else if (config.kind === 'python') {
+        // No file is needed: a folder of .py files is a project, and test files are found by their names.
+        for (const p of requirementPaths(read('requirements.txt') ?? '')) {
+            if (hidden(p)) problems.push(`requirements.txt names the hidden path "${p}"; the starter's packages could not be installed`);
+        }
     } else {
         if (read('build.sbt') === undefined) problems.push('build.sbt is missing at the repository root');
     }
     return problems;
+}
+
+/** Returns the paths a `requirements.txt` names, relative to its folder:
+ *  the files it includes (`-r`, `-c`) and the local projects it installs
+ *  (`-e`, or a line that is a path: `./tools`, `tools/grader`). pip stops at
+ *  the first one that is missing, so none may be hidden. What an included
+ *  file includes in turn is not followed. */
+export function requirementPaths(requirements: string): string[] {
+    const paths: string[] = [];
+    for (const raw of requirements.split(/\r?\n/)) {
+        const line = raw.replace(/(^|\s)#.*$/, '').trim();
+        const option = /^(?:-r|--requirement|-c|--constraint|-e|--editable)(?:\s+|=)?(.+)$/.exec(line);
+        // A requirement has no `/` but in the address after `name @`; an option begins with `-`.
+        const bare = !line.startsWith('-') && line.includes('/') && !line.includes('@') ? line : undefined;
+        const path = option?.[1] ?? bare;
+        if (path !== undefined && !/^[a-z][a-z0-9+.-]*:/i.test(path)) paths.push(path.trim());
+    }
+    return paths;
 }

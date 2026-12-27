@@ -8,7 +8,7 @@ import { excludes } from '@yukibana/config/derive';
 import { ConfigProblem } from './problems';
 
 /** The files the build manifests are read from, by `manifestProblems` */
-export const MANIFEST_FILES = ['Cargo.toml', 'build.sbt'] as const;
+export const MANIFEST_FILES = ['Cargo.toml', 'build.sbt', 'requirements.txt'] as const;
 
 /**
  * The checks that need the project's files, for a config that passed the schema.

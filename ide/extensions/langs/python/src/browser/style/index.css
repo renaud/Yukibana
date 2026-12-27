@@ -1,0 +1,14 @@
+/* A Python toolbar button outside a Python project draws nothing; its slot goes too. */
+#main-toolbar .toolbar-item:has(> .yukibana-toolbar-empty) {
+    display: none;
+}
+
+/* Metals' Run, which the toolbar draws (disabled) in every project, is not this project's Run. */
+.yukibana-python-project #main-toolbar .toolbar-item[data-id='metals.run-current-file'] {
+    display: none;
+}
+
+/* Nor is Metals' view, whose tab comes back after the IDE's cleanup when the plugin starts later. */
+.yukibana-python-project [id^='shell-tab-'][id$='metals-explorer'] {
+    display: none;
+}

@@ -13,7 +13,7 @@ export const DEFAULT_MAX_BYTES = 32 * MiB;
 export const DEFAULT_SUBMISSION_FILENAME = 'submission.tar.gz';
 
 /** Every project kind this version knows: the build system a project uses, which decides its build output. */
-export const KINDS = ['rust-cargo', 'scala-sbt'] as const;
+export const KINDS = ['rust-cargo', 'scala-sbt', 'python'] as const;
 
 /** A project kind, one of `KINDS`. */
 export type Kind = (typeof KINDS)[number];

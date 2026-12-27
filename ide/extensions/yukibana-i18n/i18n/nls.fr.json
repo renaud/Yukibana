@@ -197,6 +197,18 @@
         "autoSubmit": "Rendre automatiquement votre travail à la fin du délai d'un examen. Quel que soit ce réglage, l'éditeur passe en lecture seule à la fin du délai.",
         "warnings": "Quand vous avertir avant la fin du délai d'un examen, en minutes avant celle-ci. Vide : aucun avertissement."
       }
+    },
+    "python": {
+      "run": "Exécuter le fichier Python",
+      "test": "Lancer les tests Python",
+      "noProgram": "Ce projet n'a pas de {0}: ouvrez le fichier Python que vous voulez lancer.",
+      "runTask": "Exécution",
+      "testTask": "Tests",
+      "noProject": "Aucun projet Python n'est ouvert.",
+      "preparing": "Préparation du projet Python",
+      "downloading": "Téléchargement de Python {0}...",
+      "unpacking": "Décompression de Python {0}...",
+      "installingPackages": "Installation des paquets du projet..."
     }
   }
 }

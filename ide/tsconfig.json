@@ -37,6 +37,9 @@
       "path": "./extensions/yukibana-updater"
     },
     {
+      "path": "./extensions/langs/python"
+    },
+    {
       "path": "./extensions/langs/scala"
     },
     {

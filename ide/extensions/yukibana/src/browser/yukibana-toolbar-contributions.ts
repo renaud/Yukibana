@@ -32,6 +32,9 @@ export const YukibanaToolbarDefaults: () => DeflatedToolbarTree = () => ({
                     command: 'metals.run-current-file',
                     icon: 'codicon codicon-play',
                 },
+                // The Python extension's Run and Run Tests, drawn by the extension only in a Python project.
+                { id: 'yukibana.python.run.toolbar', group: 'contributed' },
+                { id: 'yukibana.python.test.toolbar', group: 'contributed' },
             ],
         ],
         [ToolbarAlignment.CENTER]: [[]],

@@ -16,10 +16,10 @@ import { ConfigProblem } from './form/problems';
 
 /**
  * Folders never walked when listing the workspace: the history, the IDE's state, and what package
- * managers and builds leave behind (`target` for both kinds). They are big, and no archive carries
- * them, so nothing in them can count as matching a setting anyway.
+ * managers and builds leave behind (`target` for Rust and Scala, `.venv` and the caches for Python).
+ * They are big, and no archive carries them, so nothing in them can count as matching a setting anyway.
  */
-const SKIPPED_DIRS = new Set(['.git', '.theia', 'node_modules', 'target']);
+const SKIPPED_DIRS = new Set(['.git', '.theia', 'node_modules', 'target', '.venv', '__pycache__', '.pytest_cache']);
 
 @injectable()
 export class ConfigEditorServices implements ControlServices {

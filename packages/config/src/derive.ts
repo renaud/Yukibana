@@ -27,13 +27,15 @@ export const NEVER_SUBMITTED: readonly string[] = ['.git', IDE_STATE, '**/node_m
 /** What each build system leaves lying around that no archive carries,
  *  starter, teacher or submission. A teacher builds from their working
  *  tree, not from git, so this is what keeps a local `target/` out of a
- *  release. Paths at the root only. */
+ *  release. Paths at the root, but for Python's `__pycache__`, which is
+ *  left beside every module that was imported. */
 const KIND_OUTPUT: Record<Kind, readonly string[]> = {
     'rust-cargo': ['target'],
     'scala-sbt': ['target', 'project/target', 'project/project', '.bsp', '.bloop', '.metals', '.scala-build', '.idea'],
+    python: ['.venv', '**/__pycache__', '.pytest_cache'],
 };
 
-/** Returns the root paths the build of a `kind` project leaves, which no archive carries. */
+/** Returns the paths the build of a `kind` project leaves, which no archive carries. */
 export function buildOutput(kind: Kind | null | undefined): readonly string[] {
     if (!kind) {
         return [];

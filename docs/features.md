@@ -24,6 +24,7 @@ their implementations are located.
 - [Telemetry](#telemetry)
 - [Notification cleanup](#notification-cleanup)
 - [IDE updates](#ide-updates)
+- [Python projects](#python-projects)
 
 </details>
 
@@ -228,3 +229,47 @@ as `publish` in [electron-builder.yml](../ide/electron/electron-builder.yml) tel
 (`0.0.0-dev`) or an app that is not packaged never checks. `YUKIBANA_UPDATE_FEED`, set to the URL of a folder holding a
 `latest.yml` (or `latest-linux.yml`) and the files it lists, replaces the GitHub releases, to try an update locally.
 The command palette has **Yukibana: Check for IDE Updates**.
+
+## Python projects
+
+A project whose `yukibana.json` says `"kind": "python"` works with nothing installed on the student's machine. The
+extension is [langs/python](../ide/extensions/langs/python); [templates](../templates) has two starters.
+
+- **Editing** is the plugin `detachhead.basedpyright` (1.40.2, the version Yukibana Light bundles): diagnostics,
+  completion, hover, go to definition, rename. It looks for `python` on the `PATH` and for a `.venv` in the project, so
+  nobody selects an interpreter; it is restarted once Python or the packages are installed.
+- **Python** is installed once, the first time a Python project opens: the release pinned in
+  [python-distribution.ts](../ide/extensions/langs/python/src/common/python-distribution.ts) (CPython 3.14.11 of
+  python-build-standalone, the minor version Light runs), downloaded through the IDE's proxy settings, refused unless
+  its SHA-256 is the one written there, unpacked with the system's `tar` and moved into `~/.yukibana/toolchains/` (or
+  `YUKIBANA_TOOLCHAINS_DIR`) in one rename
+  ([toolchain-installer.ts](../ide/extensions/langs/python/src/node/toolchain-installer.ts)). What an interrupted install
+  left is removed by a later one, once it is an hour old, and a release no IDE has used for 30 days is removed
+  ([toolchain-cleanup.ts](../ide/extensions/langs/python/src/node/toolchain-cleanup.ts)). This Python is shared by
+  every project, so it is marked `EXTERNALLY-MANAGED` (PEP 668): its pip refuses to install into it, with a pointer to
+  `requirements.txt`.
+- **Packages**: a `requirements.txt` at the project's root is installed with pip into the project's `.venv`
+  ([python-packages.ts](../ide/extensions/langs/python/src/node/python-packages.ts)). The IDE writes a stamp in the
+  `.venv` it makes: the Python it was made from and the SHA-256 of the list. A changed list is installed into the same
+  `.venv`; another Python (an IDE update, a folder copied from another computer) makes it again. A `.venv` without the
+  stamp is somebody else's: it is used as it is and never written to. pip installs no version younger than 14 days
+  (`--uploaded-prior-to`), the `minimumReleaseAge` of this repository's own dependencies, which also holds for what the
+  listed packages depend on; an index that does not say when a version was published (some proxies) is used without
+  the rule. pip's output is in the **Python** output channel, shown when the install fails. `.venv`, `__pycache__` and
+  `.pytest_cache` are hidden from the Files view and the search, not watched, and in no archive.
+- **Run** (the triangle of the toolbar, **Yukibana: Run Python File**) saves every editor and starts the project's
+  `main.py`, as Light does, or the active Python file in a project without one (a folder of separate programs), in a
+  terminal that has the keyboard, so `input()` works. **Run Tests** (the beaker) starts
+  `python -m pytest` when the project's Python has pytest, else `python -m unittest discover -v`. Both are Theia tasks
+  that start Python itself, without a shell; a run that has not ended is stopped by the next one. A teacher has both
+  buttons too, authoring or not: the kind is read from the project's own file.
+
+What it does not do yet: no debugger; the tests' results are in the terminal only, so the Testing view stays empty and
+an exam's live telemetry records no test run; what the packages of `requirements.txt` depend on is pinned by no file
+(no lock file, no hashes); a terminal is not set up for the project: its `python` is whatever the student's shell finds
+(the IDE's is first on the backend's `PATH`, but a login shell on macOS puts the system's folders before it), without
+the project's `.venv`; a window a program opens (matplotlib) shows on the backend's computer, so only in the desktop
+app. It was run on macOS (Apple silicon) only.
+
+To move to another Python, change the version, the build and the six checksums in `python-distribution.ts`; the release
+publishes them in its `SHA256SUMS`. Dependabot does not see this pin.

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://cloud.yukibana.dev/schema/yukibana.json",
+  "version": 1,
+  "kind": "python",
+  "layout": {
+    "widgets": { "search": false, "vcs": false, "debug": false, "testing": false, "outline": false }
+  },
+  "openFiles": ["main.py", "growth.py"],
+  "readOnly": ["tests/**", "requirements.txt", "ASSIGNMENT.md", "yukibana.json"],
+  "hidden": ["tests/hidden"]
+}

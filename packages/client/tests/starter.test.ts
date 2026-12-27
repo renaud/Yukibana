@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'vitest';
-import { manifestProblems, planStarter, planTeacher } from '../src/starter.js';
+import { manifestProblems, planStarter, planTeacher, requirementPaths } from '../src/starter.js';
 
 const text = (s: string) => new TextEncoder().encode(s);
 const file = (path: string, body: string): Entry => ({ path, type: 'file', mode: 0o644, mtime: 1, data: text(body) });
@@ -144,4 +144,58 @@ test('a workspace member that is hidden is a problem too', () => {
     const problems = manifestProblems(c, p => (p === 'Cargo.toml' ? cargo : undefined));
     assert.equal(problems.length, 1);
     assert.match(problems[0] ?? '', /workspace member "grader"/);
+});
+
+test('a Python project needs no manifest, and its archives carry no packages and no caches', () => {
+    const tree = [
+        file('yukibana.source.json', '{"version":1,"kind":"python","hidden":["tests/hidden"]}'),
+        file('main.py', ''),
+        file('requirements.txt', 'pytest==9.0.2\n'),
+        dir('tests'),
+        file('tests/test_public.py', ''),
+        dir('tests/hidden'),
+        file('tests/hidden/test_secret.py', ''),
+        dir('tests/__pycache__'),
+        file('tests/__pycache__/test_public.cpython-314.pyc', ''),
+        dir('.venv'),
+        file('.venv/pyvenv.cfg', ''),
+        dir('.pytest_cache'),
+        file('.pytest_cache/README.md', ''),
+    ];
+    const plan = planStarter(tree, 'x', 'p', null);
+    assert.deepEqual(plan.problems, []);
+    assert.deepEqual(plan.hidden, ['tests/hidden/test_secret.py']);
+    assert.deepEqual(
+        plan.entries.map(e => e.path),
+        ['x', 'x/main.py', 'x/requirements.txt', 'x/tests', 'x/tests/test_public.py', 'x/yukibana.json'],
+    );
+    assert.ok(plan.config);
+    const teacher = planTeacher(tree, 'x', plan.config).map(e => e.path);
+    assert.ok(teacher.includes('x/tests/hidden/test_secret.py'));
+    assert.ok(!teacher.some(path => /\.venv|__pycache__|\.pytest_cache/.test(path)));
+});
+
+test('a requirements.txt that names a hidden path is a problem: pip would stop at the missing file', () => {
+    const c = ok('{"version":1,"kind":"python","hidden":["tests/hidden","tools"]}', parseTeacherSettings);
+    const requirements = [
+        'pandas==3.1.2  # -r tests/hidden/commented.txt',
+        '-r tests/hidden/requirements.txt',
+        '--constraint=limits.txt',
+        '-e ./tools/grader',
+        './tools/helper',
+        'tools/wheels/grader-1.0-py3-none-any.whl',
+        '-r https://example.org/r.txt',
+        'grader @ https://example.org/tools/grader.whl',
+        'git+https://example.org/tools/grader.git',
+        '--index-url https://example.org/simple/',
+    ];
+    const local = ['tests/hidden/requirements.txt', 'limits.txt', './tools/grader', './tools/helper', 'tools/wheels/grader-1.0-py3-none-any.whl'];
+    assert.deepEqual(requirementPaths(requirements.join('\r\n')), local);
+    const problems = manifestProblems(c, p => (p === 'requirements.txt' ? requirements.join('\n') : undefined));
+    assert.equal(problems.length, 4);
+    assert.match(problems[0] ?? '', /requirements.txt names the hidden path "tests\/hidden\/requirements.txt"/);
+    assert.deepEqual(
+        manifestProblems(c, () => undefined),
+        [],
+    );
 });

@@ -14,6 +14,30 @@ const dir = (path: string): Entry => ({ path, type: 'dir', mode: 0o755, mtime: 1
 const config = (extra: Record<string, unknown> = {}) =>
     file('yukibana.json', JSON.stringify({ version: 1, kind: 'scala-sbt', projectId: '01a0b563-aeff-7c42-ae73-5aab2f2b5a01', submission: { exclude: ['notes'] }, ...extra }));
 
+test("a Python project's submission carries neither its packages nor Python's caches, wherever they are", () => {
+    const made = bundleOf([
+        file('yukibana.json', JSON.stringify({ version: 1, kind: 'python', projectId: '01a0b563-aeff-7c42-ae73-5aab2f2b5a01' })),
+        file('main.py', 'print(1)'),
+        file('requirements.txt', 'pytest'),
+        dir('.venv'),
+        file('.venv/pyvenv.cfg', 'junk'),
+        dir('.pytest_cache'),
+        file('.pytest_cache/README.md', 'junk'),
+        dir('__pycache__'),
+        file('__pycache__/main.cpython-314.pyc', 'junk'),
+        dir('tests'),
+        file('tests/test_main.py', ''),
+        dir('tests/__pycache__'),
+        file('tests/__pycache__/test_main.cpython-314.pyc', 'junk'),
+    ]);
+    assert.ok(made.ok);
+    assert.deepEqual(
+        made.bundle.files.map(f => f.path),
+        ['yukibana.json', 'main.py', 'requirements.txt', 'tests/test_main.py'],
+    );
+    assert.deepEqual(made.bundle.skipped.toSorted(), ['.pytest_cache/', '.venv/', '__pycache__/', 'tests/__pycache__/']);
+});
+
 test('a bundle lists what would be sent and leaves out history, IDE state, build output and what the project excludes', () => {
     const made = bundleOf([
         config(),
